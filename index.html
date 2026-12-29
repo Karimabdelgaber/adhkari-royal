@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="root"></div><script>const configuration={"documents":["assets/2L3TNOC4.woff2","assets/3UATDOAT.woff2","assets/4FV7BZX3.png","assets/5FBZIF6O.woff2","assets/6HBTCF3E.woff2","assets/7UAGB34N.woff2","assets/7ZTAE7R4.png","assets/DCUCO6EG.woff2","assets/E34RMFMI.woff2","assets/EDUFJISK.woff2","assets/ESVYJHOG.woff2","assets/GWBPHQBQ.woff2","assets/KZYIEKM3.woff2","assets/RK4X2PXO.woff2","assets/UEEDANGS.png","assets/ZI3PJFSB.png","assets/ZITNQAWX.woff2","assets/ZMQWOPX6.png"],"hasStyles":true,"host":"","lease":"","origin":"https://files.instinct.com","styleAssets":["assets/2L3TNOC4.woff2","assets/GWBPHQBQ.woff2","assets/6HBTCF3E.woff2","assets/7UAGB34N.woff2","assets/ZITNQAWX.woff2","assets/RK4X2PXO.woff2","assets/E34RMFMI.woff2","assets/DCUCO6EG.woff2","assets/3UATDOAT.woff2","assets/EDUFJISK.woff2","assets/ESVYJHOG.woff2","assets/5FBZIF6O.woff2","assets/KZYIEKM3.woff2"]};
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>أذكاري رويال — مكتبة المسلم الشاملة</title></head><body><div id="root"></div><script>const configuration={"documents":["assets/2L3TNOC4.woff2","assets/3UATDOAT.woff2","assets/4FV7BZX3.png","assets/5FBZIF6O.woff2","assets/6HBTCF3E.woff2","assets/7UAGB34N.woff2","assets/7ZTAE7R4.png","assets/DCUCO6EG.woff2","assets/E34RMFMI.woff2","assets/EDUFJISK.woff2","assets/ESVYJHOG.woff2","assets/GWBPHQBQ.woff2","assets/KZYIEKM3.woff2","assets/RK4X2PXO.woff2","assets/UEEDANGS.png","assets/ZI3PJFSB.png","assets/ZITNQAWX.woff2","assets/ZMQWOPX6.png"],"hasStyles":true,"host":"","lease":"","origin":"https://files.instinct.com","styleAssets":["assets/2L3TNOC4.woff2","assets/GWBPHQBQ.woff2","assets/6HBTCF3E.woff2","assets/7UAGB34N.woff2","assets/ZITNQAWX.woff2","assets/RK4X2PXO.woff2","assets/E34RMFMI.woff2","assets/DCUCO6EG.woff2","assets/3UATDOAT.woff2","assets/EDUFJISK.woff2","assets/ESVYJHOG.woff2","assets/5FBZIF6O.woff2","assets/KZYIEKM3.woff2"]};
 (() => {
  let lease = configuration.lease;
  const started = performance.now();
@@ -35,15 +35,15 @@
  });
  const assetURL = value => {
    const url = new URL(value, document.baseURI);
-   if (lease && url.origin === configuration.host) url.searchParams.set('lease', lease);
+   if (lease && url.origin === location.origin) url.searchParams.set('lease', lease);
    return url.href;
  };
  // A link to one of the File's own files (an imported PDF, a copied public/ file) rather than a route; the gateway lists them, since a route can have a dot too, such as /day/11.05.
  const documents = new Set(configuration.documents);
  const fileLink = anchor => {
    try {
-     const url = new URL(anchor.getAttribute('href') || '', configuration.host + '/');
-     return url.origin === configuration.host && documents.has(decodeURIComponent(url.pathname.slice(1))) ? url : null;
+     const url = new URL(anchor.getAttribute('href') || '', document.baseURI);
+     return url.origin === location.origin && documents.has(decodeURIComponent(url.pathname.slice(1))) ? url : null;
    } catch { return null; }
  };
  const fetchOriginal = window.fetch.bind(window);
@@ -61,7 +61,7 @@
  window.fetch = async (input, init) => {
    const value = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
    const url = new URL(value, document.baseURI);
-   if (url.origin !== configuration.host) return fetchOriginal(input, init);
+   if (url.origin !== location.origin) return fetchOriginal(input, init);
    const request = new Request(assetURL(url.href), input instanceof Request ? input : init);
    const options = {...init, credentials:'omit'};
    const response = await fetchOriginal(new Request(request.clone(), options));
@@ -84,7 +84,7 @@
    const replacements = new Map();
    await Promise.all([...css.matchAll(/url\(["']?([^)'"\s]+)["']?\)/g)].map(async ([, value]) => {
      const url = new URL(value, document.baseURI);
-     if (value.startsWith('#') || url.origin !== configuration.host) return;
+     if (value.startsWith('#') || url.origin !== location.origin) return;
      const fragment = url.hash; url.hash = ''; url.searchParams.delete('lease');
      replacements.set(value, await styleAsset(url.href) + fragment);
    }));
@@ -99,8 +99,8 @@
    if (hint && element.style.aspectRatio === hint.ratio) element.style.setProperty('aspect-ratio', hint.previous, hint.priority);
    imageRatioHints.delete(element);
    if (!source || element.srcset || element.parentElement?.tagName === 'PICTURE') return;
-   const url = new URL(source, configuration.host + '/');
-   if (url.origin !== configuration.host) return;
+   const url = new URL(source, document.baseURI);
+   if (url.origin !== location.origin) return;
    url.searchParams.delete('lease');
    if (element.complete && element.naturalWidth > 0) {
      imageSizes.set(url.href, element.naturalWidth + ' / ' + element.naturalHeight);
@@ -119,8 +119,8 @@
    if (element instanceof HTMLImageElement) { if (element.loading === 'lazy') element.loading = 'eager'; reserveImageSpace(element); element.toggleAttribute('data-instinct-loading', !element.complete); }
    if (element instanceof HTMLAnchorElement) {
      try {
-       const url = new URL(element.getAttribute('href') || '', configuration.host + '/');
-       if ((url.origin !== configuration.host && ['https:', 'http:', 'mailto:', 'tel:'].includes(url.protocol)) || fileLink(element)) {
+       const url = new URL(element.getAttribute('href') || '', document.baseURI);
+       if ((url.origin !== location.origin && ['https:', 'http:', 'mailto:', 'tel:'].includes(url.protocol)) || fileLink(element)) {
          element.target = '_blank';
          element.rel = 'noopener noreferrer';
        }
@@ -135,7 +135,7 @@
      }
      if (!value || value.startsWith('#')) continue;
      const url = new URL(value, document.baseURI);
-     if (url.origin !== configuration.host || element instanceof HTMLAnchorElement) continue;
+     if (url.origin !== location.origin || element instanceof HTMLAnchorElement) continue;
      if (attribute === 'src' && (element instanceof HTMLMediaElement || element instanceof HTMLSourceElement && element.parentElement instanceof HTMLMediaElement)) {
        if (current?.source === value) {
          if (current.url) element.setAttribute('src', current.url);
@@ -223,8 +223,8 @@
    if (!(event.target instanceof HTMLImageElement)) return;
    const element = event.target;
    element.removeAttribute('data-instinct-loading');
-   const failed = new URL(element.currentSrc || element.src, configuration.host + '/');
-   if (failed.origin !== configuration.host) return;
+   const failed = new URL(element.currentSrc || element.src, document.baseURI);
+   if (failed.origin !== location.origin) return;
    const source = new URL(failed); source.searchParams.delete('lease');
    if (imageRetries.get(element) === source.href) return;
    imageRetries.set(element, source.href);
